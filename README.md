@@ -200,6 +200,7 @@ The frontend uses a **dark teal / midnight slate** theme (distinct from the orig
 ### Layout Differences from Original
 
 The workspace layout is swapped compared to the base project:
+
 - **Query Console and Results** occupy the **left column**
 - **Upload, Inventory, and Graph** occupy the **right column**
 - In the topbar, the **status pill is on the left** and the **brand block is on the right**
@@ -305,12 +306,13 @@ Show me 3BHK properties with an open kitchen and parking from the uploaded listi
 ```
 
 6. Verify:
+
    - answer is generated
    - citations appear
    - graph insights appear
    - evidence cards appear
-
 7. Remove one listing from inventory and confirm:
+
    - it disappears from the UI
    - graph counts update
    - it no longer contributes to future answers
@@ -404,14 +406,14 @@ Example commit messages:
 
 ## Submission Checklist
 
-- [x] Full-stack app with React frontend and FastAPI backend
-- [x] Multi-modal ingestion for at least three modalities
-- [x] Vector database retrieval (Pinecone)
-- [x] Knowledge graph construction (NetworkX)
-- [x] Local LLM-based answer generation (Ollama)
-- [x] Dockerfiles and `docker-compose.yml`
-- [x] `.env.example`
-- [x] README with architecture, setup, challenges, and literature survey
+- [X] Full-stack app with React frontend and FastAPI backend
+- [X] Multi-modal ingestion for at least three modalities
+- [X] Vector database retrieval (Pinecone)
+- [X] Knowledge graph construction (NetworkX)
+- [X] Local LLM-based answer generation (Ollama)
+- [X] Dockerfiles and `docker-compose.yml`
+- [X] `.env.example`
+- [X] README with architecture, setup, challenges, and literature survey
 
 ## Notes
 
