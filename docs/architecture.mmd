@@ -1,0 +1,24 @@
+flowchart LR
+    A[User Uploads Property Docs] --> B[FastAPI Ingestion API]
+    B --> C{Modality Router}
+    C -->|Text Listing| D[Text Extractor]
+    C -->|PDF Brochure| E[PDF Parser]
+    C -->|Property Photo| F[Ollama Vision Descriptor]
+    C -->|Audio Walkthrough| G[Audio Transcriber]
+    D --> H[Chunking + Metadata]
+    E --> H
+    F --> H
+    G --> H
+    H --> I[CLIP Embedding Service]
+    I --> J[Pinecone Vector Store]
+    H --> K[Entity Extraction]
+    K --> L[NetworkX Property Graph]
+
+    M[User Property Query] --> N[Query Planner]
+    N --> O[CLIP Query Embedding]
+    O --> J
+    J --> P[Top-K Retrieved Chunks]
+    P --> Q[Graph Expansion]
+    L --> Q
+    Q --> R[Ollama qwen2:0.5b Answer Generator]
+    R --> S[Grounded Answer + Citations + Graph Insights]
