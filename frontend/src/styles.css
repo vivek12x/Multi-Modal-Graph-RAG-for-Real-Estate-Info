@@ -1,0 +1,748 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap");
+
+/* ─── Design tokens: dark teal / midnight slate theme ─── */
+:root {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --bg-deep: #080c10;
+  --surface: rgba(22, 32, 44, 0.80);
+  --surface-strong: rgba(28, 40, 56, 0.96);
+  --surface-contrast: #1a2636;
+  --border: rgba(99, 200, 185, 0.12);
+  --border-strong: rgba(99, 200, 185, 0.22);
+  --text: #e8f0f7;
+  --muted: #7a9ab5;
+  --accent: #2eb8a0;
+  --accent-soft: #6eecd8;
+  --accent-deep: #1a8070;
+  --gold: #f0c060;
+  --blue: #5b9cf6;
+  --red: #f06060;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.40);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "DM Sans", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(46, 184, 160, 0.12), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(91, 156, 246, 0.09), transparent 32%),
+    linear-gradient(180deg, var(--bg) 0%, #0b1520 55%, var(--bg-deep) 100%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(46, 184, 160, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 184, 160, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+#root {
+  position: relative;
+}
+
+.app-shell {
+  width: min(1380px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1.4rem 0 3rem;
+}
+
+/* ─── Topbar — status pill now on the LEFT, brand block on RIGHT ─── */
+.topbar {
+  display: grid;
+  grid-template-columns: 0.55fr 1.45fr;
+  gap: 1.25rem;
+  align-items: start;
+  margin-bottom: 1.35rem;
+}
+
+.topbar-status {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border-radius: 1.3rem;
+  background: rgba(22, 40, 55, 0.88);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  order: -1;
+}
+
+.brand-block {
+  min-width: 0;
+}
+
+.brand-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.brand-mark {
+  width: 3.5rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--accent), #1a9e88);
+  color: #0d1117;
+  font-family: "Syne", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 0 22px rgba(46, 184, 160, 0.38);
+}
+
+.brand-title {
+  margin: 0;
+  font-family: "Syne", sans-serif;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.brand-subtitle {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(46, 184, 160, 0.14);
+  color: var(--accent-soft);
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse-dot 2s ease infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ─── Hero section ─── */
+.hero {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1.5rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+  animation: fade-up 0.65s ease both;
+}
+
+.hero-copy h1,
+.panel h2,
+.panel h3,
+.document-card h3,
+.answer-card h3 {
+  margin: 0;
+  font-family: "Syne", sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.hero-copy h1 {
+  font-size: clamp(2.7rem, 6vw, 5rem);
+  line-height: 0.95;
+}
+
+.hero-title {
+  font-size: clamp(2.2rem, 5vw, 4.15rem);
+  line-height: 0.98;
+  max-width: 14ch;
+  color: var(--text);
+}
+
+.hero-text {
+  max-width: 58rem;
+  margin: 1rem 0 0;
+  font-size: 1.08rem;
+  color: var(--muted);
+}
+
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}
+
+.feature-chip {
+  display: inline-flex;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(46, 184, 160, 0.10);
+  border: 1px solid rgba(46, 184, 160, 0.22);
+  color: var(--accent-soft);
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-stats,
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* ─── Workspace — query/results on LEFT, upload/inventory/graph on RIGHT ─── */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.workspace-column {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+/* ─── Glass cards ─── */
+.glass-card {
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  padding: 1.35rem;
+  animation: fade-up 0.75s ease both;
+  overflow: hidden;
+}
+
+.panel-header,
+.document-top,
+.controls-row,
+.document-metrics {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.eyebrow,
+.tiny {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+}
+
+.muted,
+.tiny {
+  color: var(--muted);
+}
+
+/* ─── Stat card ─── */
+.stat-card {
+  padding: 1.1rem;
+  min-width: 0;
+  background: linear-gradient(180deg, rgba(28, 45, 60, 0.98), rgba(18, 30, 44, 0.82));
+}
+
+.stat-card h3 {
+  font-size: 1.85rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--accent-soft);
+}
+
+/* ─── Grid layouts ─── */
+.pipeline-grid,
+.result-layout,
+.document-list,
+.retrieval-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.pipeline-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.result-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ─── Cards ─── */
+.pipeline-card,
+.answer-card,
+.document-card,
+.retrieval-card {
+  border-radius: 20px;
+  border: 1px solid rgba(46, 184, 160, 0.10);
+  background: var(--surface-strong);
+  padding: 1rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.atmospheric-panel {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(46, 184, 160, 0.08), transparent 24%),
+    radial-gradient(circle at 0% 100%, rgba(91, 156, 246, 0.07), transparent 28%),
+    var(--surface);
+}
+
+.upload-panel {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(46, 184, 160, 0.09), transparent 26%),
+    var(--surface);
+}
+
+/* ─── Forms ─── */
+.upload-form,
+.query-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.upload-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 170px;
+  border-radius: 22px;
+  border: 2px dashed rgba(46, 184, 160, 0.28);
+  background: linear-gradient(135deg, rgba(46, 184, 160, 0.05), rgba(91, 156, 246, 0.04));
+  padding: 1rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.upload-zone:hover {
+  border-color: rgba(46, 184, 160, 0.52);
+  background: linear-gradient(135deg, rgba(46, 184, 160, 0.09), rgba(91, 156, 246, 0.07));
+}
+
+.upload-zone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-zone span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.upload-zone small {
+  color: var(--muted);
+  max-width: 30rem;
+}
+
+textarea,
+input[type="number"] {
+  width: 100%;
+  border: 1px solid rgba(46, 184, 160, 0.18);
+  border-radius: 18px;
+  padding: 0.95rem 1rem;
+  font: inherit;
+  background: rgba(14, 22, 34, 0.88);
+  color: var(--text);
+  min-width: 0;
+  transition: border-color 0.2s ease;
+}
+
+textarea:focus,
+input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.field span {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+/* ─── Buttons ─── */
+.primary-button,
+.filter-chip,
+.danger-button {
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary-button {
+  padding: 0.95rem 1.35rem;
+  background: linear-gradient(135deg, var(--accent), #1a9e88);
+  color: #060d13;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 28px rgba(46, 184, 160, 0.32);
+}
+
+.primary-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 36px rgba(46, 184, 160, 0.46);
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.danger-button {
+  margin-top: 1rem;
+  padding: 0.72rem 1rem;
+  background: rgba(240, 96, 96, 0.10);
+  color: #f09090;
+  border: 1px solid rgba(240, 96, 96, 0.20);
+  font-weight: 700;
+  transition: background 0.2s ease;
+}
+
+.danger-button:hover {
+  background: rgba(240, 96, 96, 0.18);
+}
+
+.danger-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ─── Pills and chips ─── */
+.filter-chip,
+.entity-chip,
+.modality-tag,
+.pill,
+.citation-pill,
+.mini-context-pill,
+.selected-file-pill,
+.suggestion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.82rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.filter-chip {
+  background: rgba(46, 184, 160, 0.07);
+  color: var(--muted);
+  border: 1px solid rgba(46, 184, 160, 0.16);
+}
+
+.filter-chip.active,
+.pill {
+  background: rgba(46, 184, 160, 0.18);
+  color: var(--accent-soft);
+  border: 1px solid rgba(46, 184, 160, 0.30);
+}
+
+.accent-pill {
+  background: rgba(46, 184, 160, 0.12);
+  color: var(--accent);
+}
+
+.entity-chip {
+  background: rgba(91, 156, 246, 0.14);
+  color: var(--blue);
+}
+
+.modality-tag {
+  background: rgba(46, 184, 160, 0.12);
+  color: var(--accent-soft);
+  font-weight: 700;
+}
+
+.modality-image {
+  background: rgba(240, 192, 96, 0.14);
+  color: var(--gold);
+}
+
+.modality-pdf {
+  background: rgba(240, 96, 96, 0.14);
+  color: var(--red);
+}
+
+.modality-text {
+  background: rgba(91, 156, 246, 0.14);
+  color: var(--blue);
+}
+
+.modality-audio {
+  background: rgba(160, 110, 240, 0.14);
+  color: #bb88f5;
+}
+
+/* ─── Document card metrics ─── */
+.document-metrics {
+  margin-top: 0.85rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.document-body {
+  min-width: 0;
+}
+
+.document-filename {
+  overflow-wrap: anywhere;
+}
+
+/* ─── Answer and retrieval cards ─── */
+.answer-card pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.answer-hero-card {
+  grid-column: 1 / -1;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 50, 66, 0.98),
+    rgba(18, 36, 52, 0.95)
+  );
+}
+
+.wrapped-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.retrieval-card h4 {
+  margin: 0.4rem 0 0.55rem;
+  font-family: "Syne", sans-serif;
+  font-size: 1.02rem;
+}
+
+.flat-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.subsection {
+  margin-top: 1rem;
+}
+
+.subsection h3 {
+  margin-bottom: 0.75rem;
+}
+
+/* ─── Empty state / error ─── */
+.empty-state,
+.error-text {
+  margin: 0;
+}
+
+.error-text {
+  color: var(--red);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ─── Row helpers ─── */
+.suggestion-row,
+.citations-row,
+.mini-tag-row,
+.selected-file-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.suggestion-chip {
+  border: 1px solid rgba(46, 184, 160, 0.20);
+  background: rgba(46, 184, 160, 0.07);
+  color: var(--accent-soft);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.suggestion-chip:hover {
+  background: rgba(46, 184, 160, 0.14);
+}
+
+.citation-pill {
+  background: rgba(91, 156, 246, 0.14);
+  color: var(--blue);
+}
+
+.mini-context-pill {
+  background: rgba(46, 184, 160, 0.12);
+  color: var(--accent-soft);
+  font-size: 0.78rem;
+}
+
+.selected-file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.selected-file-pill {
+  justify-content: space-between;
+  background: rgba(22, 38, 54, 0.90);
+  border: 1px solid rgba(46, 184, 160, 0.16);
+  border-radius: 1rem;
+  padding: 0.72rem 0.9rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.selected-file-pill strong,
+.selected-file-pill span {
+  overflow-wrap: anywhere;
+}
+
+/* ─── Modality bars in Graph panel ─── */
+.modality-stack {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.modality-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.modality-bar-track {
+  height: 0.62rem;
+  border-radius: 999px;
+  background: rgba(46, 184, 160, 0.07);
+  overflow: hidden;
+}
+
+.modality-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-soft), var(--accent));
+}
+
+.modality-bar.modality-text {
+  background: linear-gradient(90deg, #8db8fc, #5b9cf6);
+}
+
+.modality-bar.modality-pdf {
+  background: linear-gradient(90deg, #f09898, #f06060);
+}
+
+.modality-bar.modality-image {
+  background: linear-gradient(90deg, #f5d890, #f0c060);
+}
+
+.modality-bar.modality-audio {
+  background: linear-gradient(90deg, #cc9cf5, #a060e0);
+}
+
+/* ─── Animations ─── */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 1120px) {
+  .topbar,
+  .hero,
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-status {
+    order: 0;
+  }
+
+  .hero-stats,
+  .stats-grid,
+  .pipeline-grid,
+  .result-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    width: min(100% - 1rem, 100%);
+    padding-top: 1rem;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+
+  .brand-row,
+  .panel-header,
+  .controls-row,
+  .document-top,
+  .document-metrics {
+    flex-direction: column;
+  }
+
+  .modality-row {
+    grid-template-columns: 1fr;
+  }
+}
