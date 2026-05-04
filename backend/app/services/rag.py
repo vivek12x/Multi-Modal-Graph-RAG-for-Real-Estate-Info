@@ -125,19 +125,14 @@ class RAGOrchestrator:
 
     def _build_query_plan(self, request: QueryRequest) -> QueryPlan:
         question = request.question.strip()
-        lowered = question.lower()
+        # Always use explicitly selected modalities if provided by UI
         modality_filter = [modality.lower() for modality in request.selected_modalities]
-        if not modality_filter:
-            for modality in ("image", "pdf", "text", "audio"):
-                if modality in lowered:
-                    modality_filter.append(modality)
-
-        rewritten = question
-        if modality_filter:
-            rewritten = f"{question} Focus on modalities: {', '.join(modality_filter)}."
-
+        
+        # Universal Search: We no longer auto-filter based on keywords like "image" or "pdf"
+        # This ensures that a question like "Is there a pool?" checks the photo descriptions too.
+        
         return QueryPlan(
-            rewritten_query=rewritten,
+            rewritten_query=question,
             modality_filter=modality_filter,
             keywords=extract_keywords(question),
             top_k=max(1, min(request.top_k or self.settings.query_top_k, 10)),

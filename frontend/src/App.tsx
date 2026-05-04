@@ -51,7 +51,14 @@ export default function App() {
       setSelectedFiles([]);
       await refreshData();
     } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : "Upload failed.");
+      let message = uploadError instanceof Error ? uploadError.message : "Upload failed.";
+      
+      // Handle Nginx 504 Gateway Timeout HTML page
+      if (message.includes("<html") || message.includes("504 Gateway Time-out")) {
+        message = "The property document is being processed in the background. Please wait a moment and refresh the dashboard.";
+      }
+      
+      setError(message);
     } finally {
       setUploading(false);
     }

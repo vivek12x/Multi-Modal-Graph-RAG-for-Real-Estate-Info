@@ -13,10 +13,8 @@ venv/
 !.env.example
 
 # Data and uploads
-backend/data/uploads/
-backend/data/chroma/
-backend/data/graph/knowledge_graph.json
-backend/data/graph/document_registry.json
+backend/data/
+demo/
 
 # Node
 node_modules/
