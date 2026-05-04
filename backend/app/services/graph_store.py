@@ -38,9 +38,17 @@ class GraphStore:
             filename=document.filename,
         )
 
-        for chunk in document.chunks:
+        is_large_doc = len(document.chunks) > 50
+        
+        for index, chunk in enumerate(document.chunks):
             chunk_node = f"chunk::{chunk.chunk_id}"
-            chunk_entities = extract_entities(chunk.content, limit=6) or document.entities
+            
+            # Optimization: Only extract entities for every 3rd chunk if document is very large
+            if is_large_doc and index % 3 != 0:
+                chunk_entities = []
+            else:
+                chunk_entities = extract_entities(chunk.content, limit=4) or document.entities
+                
             self.graph.add_node(
                 chunk_node,
                 kind="chunk",

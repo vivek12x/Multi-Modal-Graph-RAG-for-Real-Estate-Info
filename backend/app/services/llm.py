@@ -123,9 +123,10 @@ class LLMService:
                     json={
                         "model": self.settings.ollama_vision_model,
                         "prompt": (
-                            f"Describe this real estate image named {filename} for a property intelligence RAG system. "
-                            "Mention visible rooms, architectural features, outdoor spaces, property condition, "
-                            "any visible text or signage, and the likely property type in 4-6 sentences."
+                            f"Act as an expert real estate inspector. Analyze this image ({filename}) with extreme detail for a property RAG system. "
+                            "Extract and list: 1. Room type and purpose. 2. Materials (marble, wood, etc.). 3. Color palette. "
+                            "4. Specific features (AC, pool, appliances). 5. Condition (mint, worn, luxury). "
+                            "6. Any text or logos visible. Provide a comprehensive 8-10 sentence report."
                         ),
                         "images": [encoded],
                         "stream": False,

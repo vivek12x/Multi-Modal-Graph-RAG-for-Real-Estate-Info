@@ -107,10 +107,41 @@ class ModalityProcessor:
     def _extract_pdf(self, file_path: Path) -> tuple[str, dict]:
         reader = PdfReader(str(file_path))
         pages: list[str] = []
+        has_text = False
         for index, page in enumerate(reader.pages, start=1):
             page_text = page.extract_text() or ""
+            if page_text.strip():
+                has_text = True
             pages.append(f"Page {index}: {page_text}")
-        return " ".join(pages), {"extension": file_path.suffix.lower(), "page_count": len(reader.pages)}
+        
+        if has_text:
+            return " ".join(pages), {"extension": file_path.suffix.lower(), "page_count": len(reader.pages), "is_scanned": False}
+
+        # --- Vision Fallback for Scanned PDFs ---
+        print(f"Scanned PDF detected: {file_path.name}. Converting to images for Vision analysis...")
+        try:
+            from pdf2image import convert_from_path
+            import tempfile
+            
+            # Convert first 5 pages only to save time during demo
+            images = convert_from_path(str(file_path), first_page=1, last_page=5)
+            vision_descriptions = []
+            
+            for i, img in enumerate(images, start=1):
+                with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
+                    img.save(tmp.name, "JPEG")
+                    tmp_path = Path(tmp.name)
+                
+                desc = self.llm_service.describe_image(tmp_path, f"{file_path.name} Page {i}")
+                vision_descriptions.append(f"Page {i} Visual Analysis: {desc}")
+                tmp_path.unlink() # Cleanup
+                
+            full_text = " ".join(vision_descriptions)
+            return full_text, {"extension": file_path.suffix.lower(), "page_count": len(images), "is_scanned": True, "vision_processed": True}
+            
+        except Exception as e:
+            print(f"Vision Fallback failed: {e}")
+            return f"Error: Could not process scanned PDF {file_path.name}.", {"error": str(e)}
 
     def _extract_image(self, file_path: Path) -> tuple[str, dict]:
         with Image.open(file_path) as image:
