@@ -20,7 +20,15 @@ from .vector_store import VectorStore
 
 
 class RAGOrchestrator:
+    """
+    Main orchestration service for the Real Estate IQ platform.
+    Coordinates between document ingestion, vector storage, 
+    knowledge graph management, and multi-modal query execution.
+    """
     def __init__(self, settings: Settings) -> None:
+        """
+        Initializes the orchestrator with all necessary sub-services.
+        """
         self.settings = settings
         self.registry = DocumentRegistry(settings.registry_path)
         self.embedding_service = EmbeddingService(settings)
@@ -30,6 +38,11 @@ class RAGOrchestrator:
         self.graph_store = GraphStore(settings)
 
     async def ingest_files(self, files: Iterable[UploadFile]) -> list[dict]:
+        """
+        Handles multi-modal file ingestion. 
+        Processes each file into chunks, generates embeddings, 
+        updates the vector store and property graph, and registers the document.
+        """
         ingested_records: list[dict] = []
 
         for upload in files:
@@ -56,6 +69,13 @@ class RAGOrchestrator:
         return ingested_records
 
     def query(self, request: QueryRequest) -> QueryResponse:
+        """
+        Executes a multi-modal RAG query.
+        1. Builds a query plan.
+        2. Retrieves relevant chunks via vector search.
+        3. Expands context using knowledge graph insights.
+        4. Generates a grounded answer using the LLM.
+        """
         plan = self._build_query_plan(request)
         query_embedding = self.embedding_service.embed_query(plan.rewritten_query)
         hits = self.vector_store.query(query_embedding, plan.top_k, plan.modality_filter)
@@ -97,12 +117,18 @@ class RAGOrchestrator:
         )
 
     def list_documents(self) -> list[dict]:
+        """Returns a list of all indexed property documents."""
         return self.registry.list_documents()
 
     def graph_summary(self) -> dict:
+        """Returns statistical summary of the knowledge graph."""
         return self.graph_store.summarize()
 
     def delete_document(self, document_id: str) -> dict:
+        """
+        Deletes a document from the registry, filesystem, 
+        vector database, and property graph.
+        """
         deleted = self.registry.delete_document(document_id)
         if deleted is None:
             raise HTTPException(status_code=404, detail="Property document not found.")
@@ -118,12 +144,17 @@ class RAGOrchestrator:
         return deleted
 
     async def _save_upload(self, upload: UploadFile) -> Path:
+        """Saves an uploaded file to the local uploads directory."""
         destination = self.settings.uploads_dir / f"{uuid4()}-{upload.filename}"
         content = await upload.read()
         destination.write_bytes(content)
         return destination
 
     def _build_query_plan(self, request: QueryRequest) -> QueryPlan:
+        """
+        Processes a raw query request into a structured query plan.
+        Handles normalization and keyword extraction.
+        """
         question = request.question.strip()
         # Always use explicitly selected modalities if provided by UI
         modality_filter = [modality.lower() for modality in request.selected_modalities]

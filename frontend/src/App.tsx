@@ -16,14 +16,19 @@ const pipelineSteps = [
 ];
 
 export default function App() {
-  const [documents, setDocuments] = useState<DocumentSummary[]>([]);
-  const [graph, setGraph] = useState<GraphSummary | null>(null);
-  const [result, setResult] = useState<QueryResponse | null>(null);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  // --- State Hooks ---
+  const [documents, setDocuments] = useState<DocumentSummary[]>([]); // Full inventory of indexed property assets
+  const [graph, setGraph] = useState<GraphSummary | null>(null);    // Knowledge graph statistics and modality breakdown
+  const [result, setResult] = useState<QueryResponse | null>(null); // Last execution result from the RAG pipeline
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);   // Files staged for ingestion
+  const [uploading, setUploading] = useState(false);               // UI state for ingestion progress
+  const [deletingId, setDeletingId] = useState<string | null>(null); // Tracks specifically which item is being removed
+  const [error, setError] = useState("");                          // Global error reporting
 
+  /**
+   * Refreshes the local dashboard data by fetching current documents 
+   * and graph statistics from the FastAPI backend.
+   */
   async function refreshData() {
     try {
       const [documentResponse, graphResponse] = await Promise.all([fetchDocuments(), fetchGraphSummary()]);
@@ -38,6 +43,10 @@ export default function App() {
     void refreshData();
   }, []);
 
+  /**
+   * Orchestrates the ingestion of selected property documents.
+   * Sends files to the backend for chunking, embedding, and graph entry.
+   */
   async function handleUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedFiles.length) {
@@ -53,7 +62,7 @@ export default function App() {
     } catch (uploadError) {
       let message = uploadError instanceof Error ? uploadError.message : "Upload failed.";
       
-      // Handle Nginx 504 Gateway Timeout HTML page
+      // Handle Nginx 504 Gateway Timeout HTML page - common in academic/demo setups
       if (message.includes("<html") || message.includes("504 Gateway Time-out")) {
         message = "The property document is being processed in the background. Please wait a moment and refresh the dashboard.";
       }
@@ -64,11 +73,16 @@ export default function App() {
     }
   }
 
+  /**
+   * Removes a property document from the unified inventory, 
+   * including the vector store and the NetworkX graph.
+   */
   async function handleDelete(documentId: string) {
     setDeletingId(documentId);
     setError("");
     try {
       await deleteDocument(documentId);
+      // If the current query results point to the deleted document, clear them for consistency.
       setResult((current) =>
         current && current.retrieved_context.some((item) => item.document_id === documentId) ? null : current,
       );

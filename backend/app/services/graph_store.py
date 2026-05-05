@@ -13,22 +13,38 @@ from .modality import ProcessedDocument
 
 
 class GraphStore:
+    """
+    Service for managing the property knowledge graph using NetworkX.
+    The graph organizes property data into nodes (documents, chunks, entities)
+    and edges (HAS_CHUNK, MENTIONS, CROSS_MODAL_LINK).
+    """
     def __init__(self, settings: Settings) -> None:
+        """
+        Initializes the graph store and loads the graph from disk if it exists.
+        """
         self.settings = settings
         self.path = Path(settings.graph_path)
         self.graph = self._load_graph()
 
     def _load_graph(self) -> nx.MultiDiGraph:
+        """Loads the graph from a JSON file using node-link format."""
         if self.path.exists():
             payload = json.loads(self.path.read_text(encoding="utf-8"))
             return json_graph.node_link_graph(payload, directed=True, multigraph=True)
         return nx.MultiDiGraph()
 
     def _save(self) -> None:
+        """Saves the current graph state to disk in JSON format."""
         payload = json_graph.node_link_data(self.graph)
         self.path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     def add_document(self, document: ProcessedDocument) -> None:
+        """
+        Adds a processed document to the property graph.
+        Creates a document node, chunk nodes, and entity nodes.
+        Establishes relationships between them and cross-modal links 
+        where shared entities exist across different document types.
+        """
         doc_node = f"doc::{document.document_id}"
         self.graph.add_node(
             doc_node,
@@ -78,6 +94,10 @@ class GraphStore:
         self._save()
 
     def delete_document(self, document_id: str) -> None:
+        """
+        Removes a document and its associated chunks from the graph.
+        Updates mention counts for entities and removes orphan entity nodes.
+        """
         doc_node = f"doc::{document_id}"
         if doc_node not in self.graph:
             return
@@ -118,6 +138,11 @@ class GraphStore:
         self._save()
 
     def expand_hit(self, document_id: str, chunk_id: str, limit: int) -> list[str]:
+        """
+        Retrieves relational insights for a specific vector search hit.
+        Traverses the graph from the chunk or document node to find neighboring
+        entities, related chunks, or cross-modal links.
+        """
         doc_node = f"doc::{document_id}"
         chunk_node = f"chunk::{chunk_id}"
         insights: list[str] = []

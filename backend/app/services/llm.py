@@ -15,7 +15,15 @@ except ImportError:  # pragma: no cover - optional dependency path
 
 
 class LLMService:
+    """
+    Service for interacting with Large Language Models and Vision models.
+    Supports local Ollama servers and cloud-based OpenAI/Gemini providers.
+    """
     def __init__(self, settings: Settings) -> None:
+        """
+        Initializes the LLM service with the provided settings.
+        Sets up API clients for local and cloud providers based on configuration.
+        """
         self.settings = settings
         if settings.use_gemini and OpenAI:
             self.client = OpenAI(
@@ -43,6 +51,11 @@ class LLMService:
         retrieved_context: list[RetrievalResult],
         graph_insights: list[str],
     ) -> str:
+        """
+        Generates a grounded answer to a user question using retrieved context and graph insights.
+        Attempts to use Ollama first, then falls back to OpenAI if configured, 
+        and finally to a deterministic extractive summary if all else fails.
+        """
         if not retrieved_context:
             return "No relevant property documents were found in the knowledge base. Please upload property listings, floor plans, or inspection reports and try again."
 
@@ -102,6 +115,11 @@ class LLMService:
         return "\n".join(summary_lines)
 
     def describe_image(self, image_path: Path, filename: str) -> str:
+        """
+        Generates a detailed text description of a property image using vision models.
+        Utilizes local Ollama (moondream) or cloud-based vision models.
+        The description is then used for semantic search within the RAG pipeline.
+        """
         import io
         from PIL import Image
         
@@ -165,6 +183,10 @@ class LLMService:
             return ""
 
     def transcribe_audio(self, audio_path: Path) -> str:
+        """
+        Transcribes property walkthrough audio files using OpenAI Whisper.
+        Returns an empty string if OpenAI is not configured or fails.
+        """
         if not self.client:
             return ""
 
@@ -183,6 +205,11 @@ class LLMService:
         retrieved_context: list[RetrievalResult],
         graph_insights: list[str],
     ) -> str:
+        """
+        Constructs the final prompt for the LLM, incorporating the user question, 
+        the rewritten query, keywords, retrieved property context (chunks), 
+        and graph-level insights.
+        """
         context_blocks: list[str] = []
         for item in retrieved_context:
             graph_text = " | ".join(item.graph_context) if item.graph_context else "No graph neighbors"
