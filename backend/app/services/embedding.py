@@ -8,13 +8,16 @@ from sentence_transformers import SentenceTransformer
 from ..config import Settings
 
 import threading
+import logging
+from functools import lru_cache
 
 class EmbeddingService:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self._model = None
         self._loading = False
-        print("Embedding service initialized. Hashed Fallback is active (Zero Blocking).")
+        self._logger = logging.getLogger(__name__)
+        self._logger.info("Embedding service initialized – hashed fallback active.")
         
         # Start loading in a separate thread that doesn't block anything
         thread = threading.Thread(target=self._load_model_async, daemon=True)
@@ -22,18 +25,27 @@ class EmbeddingService:
 
     def _load_model_async(self):
         try:
-            print("Background: Starting CLIP model load...")
+            self._logger.info("Background: Starting CLIP model load...")
             model = SentenceTransformer('clip-ViT-B-32', device='cpu')
             model.max_seq_length = 77
             self._model = model
-            print("Background: CLIP model ready.")
+            self._logger.info("Background: CLIP model ready.")
         except Exception as e:
-            print(f"Background: CLIP load failed ({e}). System will continue with Hashed Mode.")
+            self._logger.warning(f"Background: CLIP load failed ({e}). System will continue with Hashed Mode.")
 
     @property
     def model(self):
-        # Simply returns the model if ready, otherwise None. No waiting!
+        """Return the CLIP model if it has finished loading, otherwise ``None``.
+        This property does **not** block – callers should check ``is_model_ready``
+        if they need to ensure the model is available.
+        """
         return self._model
+
+    def is_model_ready(self) -> bool:
+        """Convenient helper used by callers to know whether the heavy model is loaded.
+        Returns ``True`` when ``self._model`` is not ``None``.
+        """
+        return self._model is not None
 
     def embed_texts(self, texts: Iterable[str]) -> list[list[float]]:
         import re
@@ -47,17 +59,17 @@ class EmbeddingService:
         if not model:
             return [hashed_embedding(text, dimensions=512) for text in items]
             
-        safe_texts = []
-        for text in items:
-            clean_text = re.sub(r'[^A-Za-z0-9\s.,?!-]', ' ', text)
-            clean_text = re.sub(r'\s+', ' ', clean_text).strip()
-            safe_texts.append(clean_text[:200])
+        safe_texts = tuple(
+            re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z0-9\s.,?!-]', ' ', text)).strip()[:200]
+            for text in items
+        )
         
         try:
-            embeddings = model.encode(safe_texts, convert_to_tensor=False)
+            # Use cached wrapper if this exact tuple was seen before
+            embeddings = self._cached_embed(safe_texts)
             return [emb.tolist() for emb in embeddings]
         except Exception as e:
-            print(f"Encoding error: {e}. Using hashed fallback.")
+            self._logger.error(f"Encoding error: {e}. Using hashed fallback.")
             return [hashed_embedding(text, dimensions=512) for text in items]
 
     def embed_query(self, text: str) -> list[float]:

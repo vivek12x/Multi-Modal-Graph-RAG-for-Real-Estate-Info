@@ -155,13 +155,17 @@ class RAGOrchestrator:
         Processes a raw query request into a structured query plan.
         Handles normalization and keyword extraction.
         """
-        question = request.question.strip()
-        # Always use explicitly selected modalities if provided by UI
-        modality_filter = [modality.lower() for modality in request.selected_modalities]
-        
-        # Universal Search: We no longer auto-filter based on keywords like "image" or "pdf"
-        # This ensures that a question like "Is there a pool?" checks the photo descriptions too.
-        
+                question = request.question.strip()
+        """Build a QueryPlan from the raw request.
+        If the client does not specify any modalities we fall back to searching all supported types
+        (text, image, pdf). This prevents unintentionally empty filters which would otherwise
+        return no results.
+        """
+        if request.selected_modalities:
+            modality_filter = [modality.lower() for modality in request.selected_modalities]
+        else:
+            modality_filter = ["text", "image", "pdf"]
+
         return QueryPlan(
             rewritten_query=question,
             modality_filter=modality_filter,
