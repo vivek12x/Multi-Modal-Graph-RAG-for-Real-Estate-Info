@@ -1,5 +1,7 @@
 # RealEstateIQ — Property Intelligence Platform
 
+*Contributed by automated assistant for documentation improvements.*
+
 A production-oriented academic assignment that implements an end-to-end **Multi-Modal Retrieval Augmented Generation system with knowledge graph capabilities** tailored for Real Estate. The platform ingests `text` property listings, `pdf` brochures and inspection reports, and `image` property photos, stores chunk embeddings in `Pinecone`, models relationships in `NetworkX`, and answers user questions through grounded retrieval plus local Ollama-backed generation.
 
 ## What This Project Does
